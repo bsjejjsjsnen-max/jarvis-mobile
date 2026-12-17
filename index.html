@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b18">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./jarvis-icon.svg" type="image/svg+xml">
+<title>JARVIS — Personal AI</title>
+<style>
+:root{color-scheme:dark;--cyan:#54dfff;--blue:#168bff;--muted:#8ca9c5;--line:rgba(84,223,255,.22)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#102b4a 0,#071426 38%,#030711 78%);color:#eaf8ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.23;background:linear-gradient(transparent 49.5%,rgba(84,223,255,.08) 50%,transparent 50.5%),linear-gradient(90deg,transparent 49.5%,rgba(84,223,255,.06) 50%,transparent 50.5%);background-size:44px 44px;mask-image:linear-gradient(to bottom,transparent,#000)}
+main{width:min(760px,100%);margin:auto;padding:24px 18px 30px;position:relative}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:5px 0 16px}
+.brand{letter-spacing:.24em;font-size:13px;color:var(--cyan);font-weight:700}.status{font-size:11px;color:#9db9d2;letter-spacing:.12em}
+h1{text-align:center;font-size:clamp(27px,7vw,42px);font-weight:300;letter-spacing:.18em;margin:27px 0 4px}
+.sub{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.2em}
+.reactor{height:290px;display:grid;place-items:center;position:relative;margin:12px auto 8px}
+.core{width:190px;height:190px;border-radius:50%;border:1px solid rgba(84,223,255,.65);box-shadow:0 0 22px #168bff55,inset 0 0 30px #168bff33;position:relative;display:grid;place-items:center;animation:pulse 4s ease-in-out infinite}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;inset:12px;border:1px dashed #54dfff88;animation:spin 18s linear infinite}
+.core:after{inset:-17px;border:1px solid #168bff66;border-left-color:transparent;border-right-color:transparent;animation:spin 9s linear infinite reverse}
+.arc{position:absolute;width:248px;height:248px;border-radius:50%;border:1px solid transparent;border-top-color:#54dfff99;border-bottom-color:#168bff66;animation:spin 13s linear infinite}
+.arc.two{width:275px;height:275px;border-top-color:#168bff66;border-bottom-color:#54dfff55;animation-duration:20s;animation-direction:reverse}
+.center{font-size:30px;color:var(--cyan);text-shadow:0 0 18px var(--cyan);letter-spacing:.12em}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{box-shadow:0 0 38px #168bff88,inset 0 0 44px #168bff55;transform:scale(1.025)}}
+.listening .core{border-color:#a4f7ff;box-shadow:0 0 48px #54dfff99,inset 0 0 45px #54dfff66}
+.listening .center{color:#fff}
+.statusline{text-align:center;color:var(--cyan);font-size:12px;letter-spacing:.15em;min-height:20px}
+.panel{border:1px solid var(--line);background:linear-gradient(135deg,#0b1b2dcc,#06101ddd);border-radius:14px;padding:15px;margin-top:16px;box-shadow:0 10px 30px #0005}
+.paneltitle{font-size:10px;color:var(--cyan);letter-spacing:.18em;margin-bottom:9px}
+#reply{min-height:56px;line-height:1.55;color:#d6e9f7;white-space:pre-wrap}
+.controls{display:flex;gap:9px;margin-top:14px}
+button,input{font:inherit}
+button{border:1px solid #2d9fc9;background:#0a2740;color:#dffaff;border-radius:10px;padding:12px 14px;cursor:pointer}
+button:active{transform:scale(.98)}
+#mic{flex:0 0 58px;border-radius:50%;height:58px;font-size:22px;background:linear-gradient(145deg,#0b4770,#09213a);box-shadow:0 0 18px #168bff55}
+#mic.active{background:#174d5b;box-shadow:0 0 25px #54dfff99}
+#text{flex:1;min-width:0;border:1px solid var(--line);background:#061322;color:white;border-radius:10px;padding:12px}
+#send{min-width:64px}
+.hint{color:#829db5;font-size:11px;line-height:1.5;margin:12px 3px}
+footer{text-align:center;color:#5f7d98;font-size:10px;letter-spacing:.12em;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">STARK INDUSTRIES // PERSONAL AI</div><div class="status">SYSTEM <span style="color:#69f5c4">● ONLINE</span></div></header>
+<h1>J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<section class="reactor" id="reactor" aria-label="JARVIS visualizer"><div class="arc"></div><div class="arc two"></div><div class="core"><div class="center">J</div></div></section>
+<div class="statusline" id="status">AWAITING YOUR COMMAND</div>
+<section class="panel"><div class="paneltitle">JARVIS RESPONSE</div><div id="reply">Good evening. JARVIS interface initialized. Tap the microphone or type a command to begin.</div></section>
+<div class="controls"><button id="mic" aria-label="Start voice input">🎙</button><input id="text" placeholder="Ask JARVIS something…" autocomplete="off"><button id="send">SEND</button></div>
+<div class="hint">Voice input uses your browser's speech recognition when supported. Keep this page open while speaking. This first prototype handles basic local commands; connect an AI service in the next build for full conversational intelligence.</div>
+<section class="panel"><div class="paneltitle">QUICK COMMANDS</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="quick" data-q="What can you do?">Capabilities</button><button class="quick" data-q="What time is it?">Time</button><button class="quick" data-q="Tell me a joke">Tell me a joke</button><button class="quick" data-q="System status">System status</button></div></section>
+<footer>JARVIS MOBILE PROTOTYPE // v0.1</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), reply=$('reply'), status=$('status'), reactor=$('reactor'), mic=$('mic'), input=$('text');
+function speak(text){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='en-IN';u.rate=.96;u.pitch=.92;speechSynthesis.speak(u)}
+function answer(q){
+ const s=q.toLowerCase().trim();let a;
+ if(/what can you do|capabilit/.test(s)) a="I can accept voice or text commands, speak responses, and handle a few built-in demo tasks. My next upgrade will connect a secure AI brain for open-ended conversations and tools.";
+ else if(/time|clock/.test(s)) a="The current time on this device is "+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+".";
+ else if(/date|today/.test(s)) a="Today is "+new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+".";
+ else if(/joke/.test(s)) a="Why did the computer go to the doctor? Because it had a virus. I assure you, my diagnostics are clean.";
+ else if(/system status|status/.test(s)) a="Core interface is online. Microphone support: "+(('SpeechRecognition'in window||'webkitSpeechRecognition'in window)?"available":"not detected")+". AI cloud connection: not configured yet.";
+ else if(/hello|hi jarvis|hey jarvis/.test(s)) a="Hello. I'm online and ready. What would you like me to do?";
+ else a="I heard you say: "+q+". My voice interface is working. To answer general questions intelligently, the next step is connecting this app to an AI model through a secure backend.";
+ reply.textContent=a;status.textContent="RESPONSE READY";speak(a);
+}
+function submit(){let q=input.value.trim();if(!q)return;reply.textContent="Processing: "+q;status.textContent="ANALYZING COMMAND";input.value="";answer(q)}
+$('send').addEventListener('click',submit);input.addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
+document.querySelectorAll('.quick').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.q;submit()}));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec;
+if(SR){rec=new SR();rec.lang='en-IN';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=()=>{mic.classList.add('active');reactor.classList.add('listening');status.textContent="LISTENING…"};rec.onresult=e=>{input.value=e.results[0][0].transcript;submit()};rec.onerror=e=>{status.textContent="VOICE INPUT: "+e.error.toUpperCase();};rec.onend=()=>{mic.classList.remove('active');reactor.classList.remove('listening');if(status.textContent==="LISTENING…")status.textContent="AWAITING YOUR COMMAND"};mic.addEventListener('click',()=>{try{rec.start()}catch(e){status.textContent="MICROPHONE ALREADY ACTIVE"}})}
+else{mic.disabled=true;mic.title="Speech recognition is not supported in this browser";status.textContent="VOICE INPUT NOT SUPPORTED — USE TEXT"}
+</script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body></html>
